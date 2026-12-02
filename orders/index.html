@@ -275,6 +275,7 @@ function draw(d){D=d;calcReady(d);
  $('trend').innerHTML=`<div class="bars">${TR.days.map(x=>`<div title="${x.d} $${n(x.rev)}" style="height:${x.rev/mx*100}%"></div>`).join('')}</div><div class="bl">${TR.days.map((x,i)=>`<span>${i%2?'':x.d.slice(3)}</span>`).join('')}</div>
   <p style="margin:10px 0 0">營收 <b>$${n(TR.rev)}</b>・成本約 $${n(TR.cost)}・<b style="color:var(--ok)">毛利約 $${n(TR.margin)}</b></p><div class="mute">成本粗估：線材＋機時＋座＋壓克力盒(113)＋包材＋免運單運費(60)；不含諸元卡、運費、失敗重印</div>`;
 }
-function load(){if(Object.keys(PQ).length||busy||$('modal').classList.contains('on'))return;getData().then(d=>{LF=0;draw(d)}).catch(e=>{LF++;if(D&&LF<3){$('upd').innerHTML='<span class="mute">連線不穩，重新連線中…（畫面是 '+esc(String(D.at||'').slice(6,11))+' 的資料）</span>';setTimeout(load,4000)}else $('upd').innerHTML='<span class="err">讀取失敗，請檢查網路後下拉重新整理（'+esc(e.message||e)+'）</span>'})}let LF=0;
+function load(){if(Object.keys(PQ).length||busy||$('modal').classList.contains('on'))return;getData().then(d=>{LF=0;draw(d);try{localStorage.setItem('qd',JSON.stringify(d))}catch(e){}}).catch(e=>{LF++;if(D&&LF<3){$('upd').innerHTML='<span class="mute">連線不穩，重新連線中…（畫面是 '+esc(String(D.at||'').slice(6,11))+' 的資料）</span>';setTimeout(load,4000)}else $('upd').innerHTML='<span class="err">讀取失敗，請檢查網路後下拉重新整理（'+esc(e.message||e)+'）</span>'})}let LF=0;
+try{const c=JSON.parse(localStorage.getItem('qd')||'null');if(c&&c.recent){draw(c);$('upd').innerHTML='<span class="mute">先顯示上次（'+esc(String(c.at||'').slice(0,11))+'）的資料，更新中…</span>'}}catch(e){}
 load();setInterval(load,60000);
 </script></body></html>
