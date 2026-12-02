@@ -55,8 +55,8 @@ details.pd>summary{grid-template-columns:78px 1fr 44px 150px}details.pd>summary>
 <div class="grid" data-tab="cs" id="adm"><section class="card"><h2>🧾 要處理（客人問題）</h2><div id="iss"></div></section>
 <section class="card"><h2>🔔 通知加購人員</h2><div id="ntf"></div></section>
 <section class="card"><div class="ordtop"><h2>📬 最新回信</h2><button class="btn" onclick="loadMail(this)">重新收信</button></div><div id="mail"><div class="mute">載入中…</div></div></section></div>
+<section class="card" data-tab="home prod" id="nxc" style="display:none"><h2>🖨 下一盤印什麼</h2><div id="nxt"></div></section>
 <section class="card" data-tab="prod"><h2>🖨 生產進度</h2><div id="need"></div></section>
-<section class="card" data-tab="home" id="nxc" style="display:none"><h2>🖨 下一盤印什麼</h2><div id="nxt"></div></section>
 <div class="grid" data-tab="home"><section class="card"><h2>✅ 待辦</h2><ul class="todo" id="todo"></ul></section>
 <section class="card"><h2>🤝 面交</h2><div id="pick"></div></section></div>
 <section class="card" data-tab="data"><h2>各艦已售 / 限量 20</h2><div id="ships"></div></section>
@@ -156,7 +156,7 @@ function setTab(t){TAB=t;try{localStorage.setItem('tab',t)}catch(e){}drawTabs();
 function drawTabs(){const d=D;if(!d)return;const tabs=[['home','🏠 總覽'],['prod','🖨 生產'],['ord','📋 訂單']].concat(d.admin?[['cs','💬 客服',d.waitReply-d.asked]]:[]).concat([['data','📊 數據']]);
  if(!tabs.some(t=>t[0]===TAB))TAB='home';
  $('tabs').innerHTML=tabs.map(([k,l,b])=>`<button class="tab ${k===TAB?'on':''}" onclick="setTab('${k}')">${l}${b>0?'<span class="bd">'+b+'</span>':''}</button>`).join('');
- document.querySelectorAll('[data-tab]').forEach(e=>e.classList.toggle('show',e.dataset.tab===TAB))}
+ document.querySelectorAll('[data-tab]').forEach(e=>e.classList.toggle('show',e.dataset.tab.split(' ').indexOf(TAB)>=0))}
 // 🖨 生產進度:每艘→各列印件;＋1 盤一次加整盤;剩餘機時=缺件×每件機時(取最省的盤)
 let PE={pct:0,eta:'-',ok:true};
 function pact(v,el){act('','part',JSON.stringify(v),el)}
