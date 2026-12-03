@@ -39,7 +39,7 @@ a.oid{color:var(--acc);font-weight:600;text-decoration:none;cursor:pointer}
 details.nt{margin:4px 0 0;border:0;padding:0}details.nt summary{color:var(--mute);font-weight:400;font-size:13px;padding:0}
 details.om{display:inline}details.om>summary{display:inline-block;list-style:none}details.om>summary::-webkit-details-marker{display:none}details.om[open]>summary{background:var(--soft)}.omb{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 details.pd>summary{grid-template-columns:78px 1fr 44px 150px}details.pd>summary>.mute{text-align:right;white-space:nowrap}
-.nx{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.nx .btn{flex:none;min-height:40px;min-width:64px;font-size:14px}.nxh{margin-top:8px;font-size:12px}.mbox .bl{display:block;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.mbox .bl>input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:9px;font-size:16px;border:1px solid var(--line);border-radius:8px}.bl.nr{opacity:.65}.nxw{opacity:.7}
+.nx{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.nx>div{flex:1;min-width:0}.nx .pm{flex:none}.nx .btn{flex:none;min-height:40px;min-width:64px;font-size:14px}.nx .pm .btn:first-child{min-width:40px;padding:4px 6px;font-size:13px}body[data-tab=home] #nxt .nxlater,body[data-tab=home] #nxt .nxtip{display:none}body:not([data-tab=home]) .nxmore{display:none}.nxh{margin-top:8px;font-size:12px}.mbox .bl{display:block;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.mbox .bl>input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:9px;font-size:16px;border:1px solid var(--line);border-radius:8px}.bl.nr{opacity:.65}.nxw{opacity:.7}
 @media(max-width:560px){#tabs.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0;padding:6px 6px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);z-index:8;overflow:visible}main{padding-bottom:78px}#toast{bottom:84px}#tabs .tab{border:0;background:none;border-radius:10px;padding:9px 0}#tabs .tab.on{background:var(--acc)}details.pd>summary{grid-template-columns:1fr auto 42px;gap:4px 8px;margin:0;padding:8px 0}details.pd>summary>span:first-child{grid-area:1/1;font-weight:600;font-size:15px}details.pd>summary>.mute{grid-area:1/2}details.pd>summary>.num{grid-area:1/3;text-align:right;font-weight:600}details.pd>summary>.track{grid-area:2/1/3/4;height:6px}.tab{font-size:13px;padding:8px 2px;min-width:0}.eta{font-size:14px;line-height:1.5}.ord:not(.op) .of,.ord:not(.op) details.nt{display:none}.ord .oh>b::after{content:' ▸';color:var(--mute);font-weight:400}.ord.op .oh>b::after{content:' ▾'}.it .btn{min-height:34px;min-width:40px}.pp{grid-template-columns:minmax(0,1fr) 88px auto}.pp>.track{display:none}.pp>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pm .btn{min-width:38px;min-height:36px;padding:4px 8px;font-size:15px}.pin{height:36px}.pls .btn{min-height:40px}}@media(max-width:560px){.kpis{grid-template-columns:repeat(3,1fr);gap:6px}.kpis .card{padding:9px}.k b{font-size:18px}.k span,.k small{font-size:11px}}
 #mail{max-height:440px;overflow:auto}
 .tabs{position:sticky;top:0;z-index:5;display:flex;gap:4px;background:var(--bg);padding:6px 0 10px;margin-bottom:4px;overflow-x:auto}
@@ -51,14 +51,14 @@ details.pd>summary{grid-template-columns:78px 1fr 44px 150px}details.pd>summary>
 </style></head><body><main>
 <div class="top"><h1>千一工坊 訂單看板</h1><span class="mute" id="upd">載入中…</span></div>
 <nav class="tabs" id="tabs"></nav>
-<div class="kpis" data-tab="home" id="kpis"></div>
 <div class="grid" data-tab="cs" id="adm"><section class="card"><h2>🧾 要處理（客人問題）</h2><div id="iss"></div></section>
 <section class="card"><h2>🔔 通知加購人員</h2><div id="ntf"></div></section>
 <section class="card"><div class="ordtop"><h2>📬 最新回信</h2><button class="btn" onclick="loadMail(this)">重新收信</button></div><div id="mail"><div class="mute">載入中…</div></div></section></div>
-<section class="card" data-tab="home prod" id="nxc" style="display:none"><h2>🗓 排程（照你的時段）</h2><div id="nxt"></div></section>
+<section class="card" data-tab="home prod" id="nxc" style="display:none"><h2>🗓 排程（照你的時段）</h2><div id="nxt"></div><button class="btn nxmore" style="margin-top:8px" onclick="setTab('prod')">看明天以後 / 生產進度 ›</button></section>
 <section class="card" data-tab="prod"><h2>🖨 生產進度</h2><div id="need"></div></section>
 <div class="grid" data-tab="home"><section class="card"><h2>✅ 待辦</h2><ul class="todo" id="todo"></ul></section>
 <section class="card"><h2>🤝 面交</h2><div id="pick"></div></section></div>
+<div class="kpis" data-tab="home" id="kpis"></div>
 <section class="card" data-tab="data"><h2>各艦已售 / 限量 20</h2><div id="ships"></div></section>
 <section class="card" data-tab="ord"><div class="ordtop"><h2 id="ordh">最近訂單</h2><button class="btn pri" id="addb" style="display:none" onclick="openEdit()">＋ 新增訂單</button></div><input id="q" type="search" placeholder="🔍 搜尋:姓名 / 帳號 / 訂單號 / 手機末碼 / 艦名" style="width:100%;box-sizing:border-box;padding:10px;margin:6px 0;font-size:16px;border:1px solid #ccc;border-radius:10px" oninput="Q=this.value.trim().toLowerCase();draw(D)"><div class="chips" id="chips"></div><div id="sum"></div><div id="ord"></div></section>
 <section class="card" data-tab="data"><h2>整艘估算（舊算法，參考）・候補需求</h2><div id="prod"></div></section>
@@ -165,11 +165,11 @@ function saveEdit(id,el){const o={cat:$('e_cat').value,name:$('e_name').value,ac
 const FILTERS=[['all','全部',o=>true],['iss','⚠ 要處理',o=>o.issues.length>0],['ready','✅ 可出貨',o=>RDY.has(o.id)],['unpaid','未收款',o=>!o.paid],['nolink','未傳連結',o=>!o.pickup&&!o.link],['wait','候補',o=>/候補/.test(o.status)],['ship','待寄出',o=>!o.pickup&&!o.sent],['big','大單/私訊',o=>!!o.cat]];
 function setF(f){F=f;draw(D)}
 let TAB='home';try{TAB=localStorage.getItem('tab')||'home'}catch(e){}
-function setTab(t){TAB=t;try{localStorage.setItem('tab',t)}catch(e){}drawTabs();scrollTo(0,0)}
+function setTab(t){TAB=t;document.body.dataset.tab=t;try{localStorage.setItem('tab',t)}catch(e){}drawTabs();scrollTo(0,0)}
 function drawTabs(){const d=D;if(!d)return;const tabs=[['home','🏠 總覽'],['prod','🖨 生產'],['ord','📋 訂單']].concat(d.admin?[['cs','💬 客服',d.waitReply-d.asked]]:[]).concat([['data','📊 數據']]);
  if(!tabs.some(t=>t[0]===TAB))TAB='home';
  $('tabs').innerHTML=tabs.map(([k,l,b])=>`<button class="tab ${k===TAB?'on':''}" onclick="setTab('${k}')">${l}${b>0?'<span class="bd">'+b+'</span>':''}</button>`).join('');
- document.querySelectorAll('[data-tab]').forEach(e=>e.classList.toggle('show',e.dataset.tab.split(' ').indexOf(TAB)>=0))}
+ document.body.dataset.tab=TAB;document.querySelectorAll('[data-tab]').forEach(e=>e.classList.toggle('show',e.dataset.tab.split(' ').indexOf(TAB)>=0))}
 // 🖨 生產進度:每艘→各列印件;＋1 盤一次加整盤;剩餘機時=缺件×每件機時(取最省的盤)
 let PE={pct:0,eta:'-',ok:true};
 function pact(v,el){act('','part',JSON.stringify(v),el)}
@@ -244,15 +244,16 @@ function plan(d,now,printers){const J=mkJobs(d),days=[];const t0=now.getHours()+
 // 🗓 依方小一時段排兩台:今天/明天逐盤列出,印完按 ✓ 直接記
 function addMany(add,nm){Object.keys(add).forEach(k=>{D.parts.done[k]=(+D.parts.done[k]||0)+add[k];PQ[k]=D.parts.done[k]});PL.push(nm);toast('✓ 已記 '+nm);pqueue()}
 let PLAN=null;
+function pfail(di,p,j,el){const x=PLAN.days[di][p][j];if(el)el.disabled=true;doAct('','part',JSON.stringify({fail:{n:x.n,h:x.h}})).then(r=>{D.parts.log=r.log;D.parts.fails=r.fails;draw(D);toast('已記失敗：'+x.n+'，這盤會留在排程裡重印')}).catch(e=>{if(el)el.disabled=false;toast('記錄失敗，請再按一次')})}
 function drawNext(d){const P=d.parts,c=$('nxc');if(!P||!d.admin){if(c)c.style.cssText='display:none!important';return}
  const now=new Date(),r=PLAN=plan(d,now,d.prod.printers||2),wd='日一二三四五六',dl=i=>{const t=new Date(now.getTime()+i*864e5);return (t.getMonth()+1)+'/'+t.getDate()+'('+wd[t.getDay()]+')'};
  c.style.display='';if(!r.days.length){$('nxt').innerHTML='<div class="mute">🎉 全部印完了</div>';return}
  const fx=e=>e[1]>=24?[e[0]+1,e[1]-24]:e,eh=fx(r.endAt),ew=r.endW?fx(r.endW):null;
- const job=(x,di,p,j)=>'<div class="nx'+(x.w?' nxw':'')+'"><div><b>'+x.t+'</b>　'+esc(x.n)+' <span class="mute">'+x.h+'h</span></div>'+(di===0?'<button class="btn pri" onclick="addMany(PLAN.days['+di+']['+p+']['+j+'].add,PLAN.days['+di+']['+p+']['+j+'].n)">✓ 印完</button>':'')+'</div>';
+ const job=(x,di,p,j)=>'<div class="nx'+(x.w?' nxw':'')+'"><div><b>'+x.t+'</b>　'+esc(x.n)+' <span class="mute">'+x.h+'h</span></div>'+(di===0?'<span class="pm"><button class="btn" title="這盤失敗" onclick="pfail('+di+','+p+','+j+',this)">❌</button><button class="btn pri" onclick="addMany(PLAN.days['+di+']['+p+']['+j+'].add,PLAN.days['+di+']['+p+']['+j+'].n)">✓ 印完</button></span>':'')+'</div>';
  const dayH=(row,di)=>row.map((L,p)=>'<div class="nxh mute">🖨 '+(p+1)+' 號機</div>'+(L.length?L.map((x,j)=>job(x,di,p,j)).join(''):'<div class="mute">（空）</div>')).join('');
- $('nxt').innerHTML='<div class="eta">照你的時段排：預計 <b>'+dl(eh[0])+' '+hm(eh[1])+'</b> 成立訂單全部印完'+(ew?'<br><span class="mute">⏳ 候補加印（晚點出）：'+dl(ew[0])+' '+hm(ew[1])+' 印完</span>':'')+'</div><div class="mute" style="font-size:12px">換盤點 06:45・11:45・17:45；17:45–23:00 在家隨時換；夜盤 23:00 前放、06:30 前印完</div>'+
-  r.days.map((row,i)=>i<2?'<div class="nxh"><b>'+(i?'明天':'今天')+' '+dl(i)+'</b></div>'+dayH(row,i):'<details class="plog"><summary><b>'+dl(i)+'</b></summary>'+dayH(row,i)+'</details>').join('')+
-  '<div class="mute" style="margin-top:6px;font-size:12px">今天的盤印完按「✓ 印完」就記好，排程會自動重排。沙灘頂一盤 4 個、海洋頂 8 個、名牌最多 60 片是估的，實際不同跟我說。</div>'}
+ $('nxt').innerHTML='<div class="eta">照你的時段排：預計 <b>'+dl(eh[0])+' '+hm(eh[1])+'</b> 成立訂單全部印完'+(ew?'<br><span class="mute">⏳ 候補加印（晚點出）：'+dl(ew[0])+' '+hm(ew[1])+' 印完</span>':'')+'</div>'+(()=>{const F=P.fails||[],h=F.reduce((a,f)=>a+(+f.h||0),0);return F.length?'<div class="mute" style="font-size:12px">❌ 已失敗 '+F.length+' 盤・浪費 '+h.toFixed(1)+'h（最近：'+esc(F[0].t+' '+F[0].n)+'）</div>':''})()+'<div class="mute nxtip" style="font-size:12px">換盤點 06:45・11:45・17:45；17:45–23:00 在家隨時換；夜盤 23:00 前放、06:30 前印完</div>'+
+  r.days.map((row,i)=>i<2?'<div class="'+(i?'nxlater':'')+'"><div class="nxh"><b>'+(i?'明天':'今天')+' '+dl(i)+'</b></div>'+dayH(row,i)+'</div>':'<details class="plog nxlater"><summary><b>'+dl(i)+'</b></summary>'+dayH(row,i)+'</details>').join('')+
+  '<div class="mute nxtip" style="margin-top:6px;font-size:12px">今天的盤印完按「✓ 印完」，失敗按「❌」（那盤會留著重印），排程會自動重排。沙灘頂一盤 4 個、海洋頂 8 個、名牌最多 60 片是估的，實際不同跟我說。</div>'}
 // 📋 可出貨清單:一次複製,照著包
 function copyPack(){const L=D.recent.filter(o=>RDY.has(o.id)).sort((a,b)=>a.pickup-b.pickup||a.id.localeCompare(b.id));if(!L.length)return toast('目前沒有可出貨的單');
  const t='可出貨 '+L.length+' 筆（'+String(D.at||'').slice(0,5)+'）\n'+L.map((o,i)=>(i+1)+'. '+o.id+' '+(o.name||o.acct)+'｜'+(o.pickup?'面交 '+(o.day||''):'賣貨便')+'\n   '+o.items+(o.detail?'\n   座：'+o.detail:'')+(o.box?'\n   壓克力盒×'+o.box:'')+((String(o.note||'').match(/舷號客製:[^;]*/)||[''])[0]?'\n   '+String(o.note).match(/舷號客製:[^;]*/)[0]:'')+'\n   應收 $'+o.due).join('\n');
