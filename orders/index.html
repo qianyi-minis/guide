@@ -270,8 +270,12 @@ function baseHtml(d){const R=(d.hulls||[]).filter(h=>h.ocean||h.beach),P=d.parts
  const lg=['海洋頂','沙灘頂'].filter(n=>+P.done['座|'+n]);
  return R.length?'<div class="pp hl"><div class="mute">🪑 頂蓋分艦記：印完一盤直接按該艦「＋8」</div></div>'+R.map(h=>cell('海洋頂','🌊',h.id,h.ocean)).join('')+R.map(h=>cell('沙灘頂','🏖',h.id,h.beach)).join('')+
   (lg.length?'<div class="mute pp">舊紀錄沒分艦：'+lg.map(n=>n+' '+P.done['座|'+n]+(A?` <button class="btn" onclick="pset('座|${n}',0)">清掉</button>`:'')).join('　')+'（補到正確艦後清掉）</div>':''):''}
-function tagHtml(d){const R=[];(d.hulls||[]).forEach(h=>hullRows(h,h.id).filter(x=>x.o||x.b).forEach((x,i)=>R.push(`<div class="hr"><b>${i?'':esc(h.id)+'　'}${esc(x.k)}</b><span class="num">×${x.o+x.b}</span></div>`)));
- return R.length?'<div class="pp hl"><div class="mute">🏷 名牌依舷號（共 '+R.length+' 種）</div>'+R.join('')+'</div>':''}
+function tagHtml(d){const P=d.parts,A=d.admin,R=[];let sum=0;(d.hulls||[]).forEach(h=>hullRows(h,h.id).filter(x=>x.o||x.b).forEach(x=>{const nm=x.k.replace('（標準）','').replace(/[|'"<>]/g,''),k='名牌|'+nm,nd=x.o+x.b,dn=+P.done[k]||0;sum+=dn;
+ R.push(`<div class="prow pp"><span>🏷 ${esc(nm)}</span><div class="track"><div class="fill ${dn>=nd?'done':'low'}" style="width:${Math.min(100,dn/nd*100)}%"></div></div><span class="num">${A?`<input class="pin" type="number" inputmode="numeric" min="0" value="${dn}" onfocus="this.select()" onchange="tset('${k}',this.value)">`:dn}<span class="mute">/${nd}</span></span>${A?`<span class="pm"><button class="btn" onclick="tadd('${k}',-1)">−</button><button class="btn" onclick="tadd('${k}',1)">＋</button></span>`:'<span></span>'}</div>`)}));
+ const all=+P.done['座|名牌']||0,old=all-sum;
+ return R.length?'<div class="pp hl"><div class="mute">🏷 名牌分艦記：印好幾片就按該艦「＋」，上面名牌總數會一起加（共 '+R.length+' 種）</div></div>'+R.join('')+(old>0?'<div class="mute pp">舊紀錄沒分艦：'+old+' 片（分到正確艦後，總數會多算，跟我說再清）</div>':''):''}
+function tadd(k,dv){const o=+D.parts.done[k]||0,n=Math.max(0,o+dv);if(n===o)return;padd('座|名牌',n-o);pset(k,n)}
+function tset(k,v){tadd(k,Math.max(0,Math.round(+v||0))-(+D.parts.done[k]||0))}
 // 📷 拍照存證:縮到 640px JPEG 存試算表
 let PH=null;const phHtml=()=>PH.length?PH.map(p=>`<figure><a href="${p.img}" target="_blank"><img src="${p.img}"></a><figcaption class="mute">${esc(p.t)} ${esc(p.note)}</figcaption></figure>`).join(''):'<span class="mute">還沒有照片</span>';
 function loadPh(){window._pho=1;doAct('','photos','20').then(r=>{PH=r.photos;const e=$('phs');if(e)e.innerHTML=phHtml()}).catch(e=>toast('照片讀取失敗'))}
