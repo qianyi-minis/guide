@@ -39,7 +39,7 @@ a.oid{color:var(--acc);font-weight:600;text-decoration:none;cursor:pointer}
 details.nt{margin:4px 0 0;border:0;padding:0}details.nt summary{color:var(--mute);font-weight:400;font-size:13px;padding:0}
 details.om{display:inline}details.om>summary{display:inline-block;list-style:none}details.om>summary::-webkit-details-marker{display:none}details.om[open]>summary{background:var(--soft)}.omb{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 details.pd>summary{grid-template-columns:78px 1fr 44px 150px}details.pd>summary>.mute{text-align:right;white-space:nowrap}
-.nx{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.nx .btn{flex:none;min-height:40px;min-width:64px;font-size:14px}.nxh{margin-top:8px;font-size:12px}
+.nx{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.nx .btn{flex:none;min-height:40px;min-width:64px;font-size:14px}.nxh{margin-top:8px;font-size:12px}.nxw{opacity:.7}
 @media(max-width:560px){#tabs.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0;padding:6px 6px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);z-index:8;overflow:visible}main{padding-bottom:78px}#toast{bottom:84px}#tabs .tab{border:0;background:none;border-radius:10px;padding:9px 0}#tabs .tab.on{background:var(--acc)}details.pd>summary{grid-template-columns:1fr auto 42px;gap:4px 8px;margin:0;padding:8px 0}details.pd>summary>span:first-child{grid-area:1/1;font-weight:600;font-size:15px}details.pd>summary>.mute{grid-area:1/2}details.pd>summary>.num{grid-area:1/3;text-align:right;font-weight:600}details.pd>summary>.track{grid-area:2/1/3/4;height:6px}.tab{font-size:13px;padding:8px 2px;min-width:0}.eta{font-size:14px;line-height:1.5}.ord:not(.op) .of,.ord:not(.op) details.nt{display:none}.ord .oh>b::after{content:' ▸';color:var(--mute);font-weight:400}.ord.op .oh>b::after{content:' ▾'}.it .btn{min-height:34px;min-width:40px}.pp{grid-template-columns:minmax(0,1fr) 88px auto}.pp>.track{display:none}.pp>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pm .btn{min-width:38px;min-height:36px;padding:4px 8px;font-size:15px}.pin{height:36px}.pls .btn{min-height:40px}}@media(max-width:560px){.kpis{grid-template-columns:repeat(3,1fr);gap:6px}.kpis .card{padding:9px}.k b{font-size:18px}.k span,.k small{font-size:11px}}
 #mail{max-height:440px;overflow:auto}
 .tabs{position:sticky;top:0;z-index:5;display:flex;gap:4px;background:var(--bg);padding:6px 0 10px;margin-bottom:4px;overflow-x:auto}
@@ -198,29 +198,35 @@ function mkJobs(d){const P=d.parts,sh={};
  pl.filter(x=>x.K.length===1&&x.p[2][x.K[0]]>1&&x.K[0]!=='座|名牌').sort((a,b)=>b.p[2][b.K[0]]-a.p[2][a.K[0]]).forEach(x=>{const k=x.K[0],q=x.p[2][k];while((sh[k]||0)>=q*.5){J.push({n:x.p[0],h:x.p[1],add:{[k]:q}});sh[k]-=q}});
  pl.filter(x=>x.K.every(k=>x.p[2][k]===1)).sort((a,b)=>b.K.length-a.K.length).forEach(x=>{const n=x.K.length>1?Math.min(...x.K.map(k=>sh[k]||0)):(sh[x.K[0]]||0);
    if(n>0){J.push({n:x.p[0].replace(/ 盤\d.*$/,'').replace(/^(\S+) 單艘 /,'$1 '),u:x.p[1],cnt:n,max:8,add1:Object.fromEntries(x.K.map(k=>[k,1]))});x.K.forEach(k=>sh[k]-=n)}});
- Object.keys(sh).filter(k=>sh[k]>0).forEach(k=>{const p=P.plates.find(p=>p[2][k]&&Object.keys(p[2]).length===1);if(!p)return;const q=p[2][k];J.push({n:p[0].replace(/×\d+/,''),u:p[1],cnt:Math.ceil(sh[k]/q),max:k==='座|名牌'?6:8,unit:q,add1:{[k]:q}});sh[k]=0});
+ Object.keys(sh).filter(k=>sh[k]>0).forEach(k=>{const p=P.plates.find(p=>p[2][k]&&Object.keys(p[2]).length===1);if(!p)return;const q=p[2][k];J.push({n:p[0].replace(/×\d+/,''),u:p[1]/q,cnt:sh[k],max:k==='座|名牌'?60:q,add1:{[k]:1}});sh[k]=0});
  [['海洋頂','🌊 海洋頂',.61,8],['沙灘頂','🏖 沙灘頂',1.45,4]].forEach(([t,lb,u,mx])=>{const L=[];(d.hulls||[]).forEach(h=>{const s=((t==='海洋頂'?h.ocean:h.beach)||0)-(+P.done[t+'|'+h.id]||0);for(let i=0;i<s;i++)L.push(t+'|'+h.id)});if(L.length)J.push({n:lb,u,cnt:L.length,max:mx,pool:L})});
  return J}
 const cloneJ=J=>J.map(x=>Object.assign({},x,x.pool?{pool:x.pool.slice()}:{}));
 function best(J,win){let b=null;J.forEach((j,i)=>{const k=j.h!=null?1:Math.min(j.cnt,j.max,Math.floor(win/j.u+1e-9)),h=j.h!=null?j.h:k*j.u,mk=j.h!=null?1:Math.min(j.cnt,Math.ceil(j.max/2));if(k>=mk&&k>0&&h<=win+1e-9&&(!b||h>b.h))b={i,k,h}});return b}
-function commit(J,b){const j=J[b.i];if(j.h!=null){J.splice(b.i,1);return{n:j.n,h:j.h,add:j.add}}
+function commit(J,b){const j=J[b.i];if(j.h!=null){J.splice(b.i,1);return{n:j.n,h:j.h,add:j.add,w:j.w}}
  const add={};let nm=j.n+' ×'+(j.unit?b.k*j.unit:b.k);
  if(j.pool){j.pool.splice(0,b.k).forEach(k=>add[k]=(add[k]||0)+1);nm+='（'+Object.keys(add).map(k=>k.split('|')[1]+'×'+add[k]).join('、')+'）'}else Object.keys(j.add1).forEach(k=>add[k]=j.add1[k]*b.k);
- j.cnt-=b.k;if(!j.cnt)J.splice(b.i,1);return{n:nm,h:+b.h.toFixed(2),add}}
+ j.cnt-=b.k;if(!j.cnt)J.splice(b.i,1);return{n:nm,h:+b.h.toFixed(2),add,w:j.w}}
 const hm=t=>{const m=Math.round(t*60)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
-function plan(d,now,printers){const J=mkJobs(d),days=[];const t0=now.getHours()+now.getMinutes()/60;let busy=0,endAt=null;
- for(let day=0;J.length&&day<30;day++){const row=[];
-  for(let p=0;p<printers;p++){const L=[],put=(t,x)=>{if(x){L.push(Object.assign(x,{t:hm(t),st:t}));busy+=x.h;endAt=[day,t+x.h]}};
+function waitJobs(d){const W={};d.recent.filter(o=>o.status==='候補'||o.status==='部分候補').forEach(o=>(o.wq||[]).forEach(w=>W[w.s]=(W[w.s]||0)+w.n));
+ const P=d.parts,done={};Object.keys(P.done).forEach(k=>done[k]=+P.done[k]||0);
+ d.need.forEach(x=>P.def[x.id].forEach(([n,per])=>{const k=x.id+'|'+n;done[k]=Math.max(0,(done[k]||0)-x.need*per)}));
+ const dw={parts:Object.assign({},P,{done:Object.assign({},done,{'座|名牌':1e9,'座|黑台座':1e9,'座|卡立架':1e9})}),need:d.need.map(x=>({id:x.id,need:W[x.id]||0})),prod:{basesBy:{}},hulls:[]};
+ return mkJobs(dw).map(j=>Object.assign(j,{n:'⏳ '+j.n,w:1}))}
+function plan(d,now,printers){const J=mkJobs(d),days=[];const t0=now.getHours()+now.getMinutes()/60;let busy=0,endAt=null,J2=waitJobs(d),mainEnd=null;
+ const sw=()=>{if(!J.length&&J2){mainEnd=endAt;J.push(...J2);J2=null}};
+ for(let day=0;(J.length||J2&&J2.length)&&day<30;day++){const row=[];
+  for(let p=0;p<printers;p++){sw();const L=[],put=(t,x)=>{if(x){L.push(Object.assign(x,{t:hm(t),st:t}));busy+=x.h;endAt=[day,t+x.h]}};
    const start=day?6.75:(t0<=6.75?6.75:t0<=11.75?11.75:t0<=17.75?17.75:t0<23?t0:99);
    if(start===6.75){const one=best(J,11),C=cloneJ(J),a=best(C,5);let two=0;if(a){two=a.h;commit(C,a);const b=best(C,6);if(b)two+=b.h}
      if(one&&one.h>5&&one.h>two)put(6.75,commit(J,one));else{const a2=best(J,5);if(a2)put(6.75,commit(J,a2));const b2=best(J,6);if(b2)put(11.75,commit(J,b2))}}
    else if(start===11.75){const b=best(J,6);if(b)put(11.75,commit(J,b))}
    if(start<23){let t=Math.max(17.75,start);const nb=best(J,30.5-t),N=nb?commit(J,nb):null,S=N?Math.min(23,30.5-N.h):23;
-     while(t<S-.05){const b=best(J,S-t);if(!b)break;const x=commit(J,b);put(t,x);t+=x.h}
+     while(t<S-.05){sw();const b=best(J,S-t);if(!b)break;const x=commit(J,b);put(t,x);t+=x.h}
      if(N)put(Math.max(t,Math.min(S,23)),N)}
    row.push(L)}
   days.push(row)}
- return{days,left:J,busy,endAt}}
+ let em=null,ew=null;days.forEach((row,di)=>row.forEach(L=>L.forEach(x=>{const e=[di,x.st+x.h],g=y=>!y||e[0]*24+e[1]>y[0]*24+y[1];if(x.w){if(g(ew))ew=e}else if(g(em))em=e})));return{days,left:J,busy,endAt:em||ew,endW:ew}}
 
 // 🗓 依方小一時段排兩台:今天/明天逐盤列出,印完按 ✓ 直接記
 function addMany(add,nm){Object.keys(add).forEach(k=>{D.parts.done[k]=(+D.parts.done[k]||0)+add[k];PQ[k]=D.parts.done[k]});PL.push(nm);toast('✓ 已記 '+nm);pqueue()}
@@ -228,10 +234,10 @@ let PLAN=null;
 function drawNext(d){const P=d.parts,c=$('nxc');if(!P||!d.admin){if(c)c.style.cssText='display:none!important';return}
  const now=new Date(),r=PLAN=plan(d,now,d.prod.printers||2),wd='日一二三四五六',dl=i=>{const t=new Date(now.getTime()+i*864e5);return (t.getMonth()+1)+'/'+t.getDate()+'('+wd[t.getDay()]+')'};
  c.style.display='';if(!r.days.length){$('nxt').innerHTML='<div class="mute">🎉 全部印完了</div>';return}
- const e=r.endAt,eh=e[1]>=24?[e[0]+1,e[1]-24]:e,cap=r.days.length*(d.prod.printers||2)*23.75;
- const job=(x,di,p,j)=>'<div class="nx"><div><b>'+x.t+'</b>　'+esc(x.n)+' <span class="mute">'+x.h+'h</span></div>'+(di===0?'<button class="btn pri" onclick="addMany(PLAN.days['+di+']['+p+']['+j+'].add,PLAN.days['+di+']['+p+']['+j+'].n)">✓ 印完</button>':'')+'</div>';
+ const fx=e=>e[1]>=24?[e[0]+1,e[1]-24]:e,eh=fx(r.endAt),ew=r.endW?fx(r.endW):null;
+ const job=(x,di,p,j)=>'<div class="nx'+(x.w?' nxw':'')+'"><div><b>'+x.t+'</b>　'+esc(x.n)+' <span class="mute">'+x.h+'h</span></div>'+(di===0?'<button class="btn pri" onclick="addMany(PLAN.days['+di+']['+p+']['+j+'].add,PLAN.days['+di+']['+p+']['+j+'].n)">✓ 印完</button>':'')+'</div>';
  const dayH=(row,di)=>row.map((L,p)=>'<div class="nxh mute">🖨 '+(p+1)+' 號機</div>'+(L.length?L.map((x,j)=>job(x,di,p,j)).join(''):'<div class="mute">（空）</div>')).join('');
- $('nxt').innerHTML='<div class="eta">照你的時段排：預計 <b>'+dl(eh[0])+' '+hm(eh[1])+'</b> 全部印完</div><div class="mute" style="font-size:12px">換盤點 06:45・11:45・17:45；17:45–23:00 在家隨時換；夜盤 23:00 前放、06:30 前印完</div>'+
+ $('nxt').innerHTML='<div class="eta">照你的時段排：預計 <b>'+dl(eh[0])+' '+hm(eh[1])+'</b> 成立訂單全部印完'+(ew?'<br><span class="mute">⏳ 候補加印（晚點出）：'+dl(ew[0])+' '+hm(ew[1])+' 印完</span>':'')+'</div><div class="mute" style="font-size:12px">換盤點 06:45・11:45・17:45；17:45–23:00 在家隨時換；夜盤 23:00 前放、06:30 前印完</div>'+
   r.days.map((row,i)=>i<2?'<div class="nxh"><b>'+(i?'明天':'今天')+' '+dl(i)+'</b></div>'+dayH(row,i):'<details class="plog"><summary><b>'+dl(i)+'</b></summary>'+dayH(row,i)+'</details>').join('')+
   '<div class="mute" style="margin-top:6px;font-size:12px">今天的盤印完按「✓ 印完」就記好，排程會自動重排。沙灘頂一盤 4 個、海洋頂 8 個、名牌最多 60 片是估的，實際不同跟我說。</div>'}
 // 📋 可出貨清單:一次複製,照著包
