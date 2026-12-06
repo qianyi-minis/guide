@@ -14,11 +14,12 @@ button{width:100%;margin-top:14px;font:inherit;font-weight:700;padding:12px;bord
 .row{display:flex;gap:8px;margin:6px 0;font-size:15px}.row span:first-child{color:var(--mute);flex:none;width:68px}
 a{color:var(--gold)}
 </style></head><body>
-<header><h1>⚓ 千一工坊 訂單查詢</h1><p>Q版艦艇 第一批預購</p></header>
+<header><h1>⚓ 千一工坊 訂單查詢</h1><p>Q版艦艇 第一批・第二批預購</p></header>
 <main>
 <div class="card"><form id="f"><label>IG/Threads 帳號,或 FB 名稱(跟表單填的一樣)</label><input id="a" autocomplete="username" placeholder="例 qianyi.minis" required>
 <label>手機號碼末 3 碼</label><input id="p" inputmode="numeric" maxlength="3" placeholder="例 678" required><button id="b">查詢</button><div class="err" id="e"></div></form></div>
 <div id="r"></div>
+<div id="bq"></div>
 <p class="mute">有問題請私訊 IG <a href="https://www.instagram.com/qianyi.minis/">@qianyi.minis</a></p>
 </main>
 <script>
@@ -29,12 +30,13 @@ function card(o){const st=o.status==='成立'?'<span class="tag ok">已成立</s
  const ship=o.pickup?'面交當天現金付款':o.freeShip?'滿 $1,000 免運 🎉,取貨時付款':'另加運費約 $38–60,取貨時付款';
  return `<div class="card"><div class="oh"><b>${esc(o.id)}</b><span class="mute">${esc(o.time)}</span></div><div>${st}${prog}</div>
  <div class="row"><span>船</span><span>${esc(o.items)||'—'}</span></div>${o.detail?`<div class="row"><span>紀念座</span><span>${esc(o.detail)}</span></div>`:''}${o.box?`<div class="row"><span>加購</span><span>${esc(o.box)}</span></div>`:''}${o.hull?`<div class="row"><span>舷號</span><span>${esc(o.hull)}</span></div>`:''}${o.hullWarn?`<div class="row" style="color:var(--warn)"><span>⚠ 提醒</span><span>${esc(o.hullWarn)}。我們會私訊跟您確認;如果是忘了選船,可以直接私訊或重填一張</span></div>`:''}
- <div class="row"><span>取貨</span><span>${esc(o.where)}</span></div>${o.wait?`<div class="row"><span>候補</span><span>${esc(o.wait)}</span></div>`:''}${o.limit?`<div class="row" style="color:var(--warn)"><span>提醒</span><span>每人每款限購 5 艘(多張單一起算),這張單有船款超過了,先列候補不佔名額,我們會私訊跟您確認</span></div>`:''}
+ <div class="row"><span>取貨</span><span>${esc(o.where)}</span></div>${o.wait?`<div class="row"><span>候補</span><span>${esc(o.wait)}</span></div>`:''}${o.bigRank?`<div class="row"><span>大單順序</span><span>第 ${esc(o.bigRank)} 位</span></div>`:''}${o.cut?`<div class="row" style="color:var(--warn)"><span>未成立</span><span>${esc(o.cut)}(不排候補)</span></div>`:''}${o.limit?`<div class="row" style="color:var(--warn)"><span>提醒</span><span>每人每款限購 5 艘(多張單一起算),這張單有船款超過了,先列候補不佔名額,我們會私訊跟您確認</span></div>`:''}
  <div class="oh" style="margin-top:10px"><span class="mute">${o.status==='取消'?'':ship}</span><span class="amt">$${n(o.due)}</span></div></div>`}
 $('f').onsubmit=ev=>{ev.preventDefault();$('e').textContent='';$('r').innerHTML='';$('b').disabled=true;$('b').textContent='查詢中…';
  fetch(API+'?'+new URLSearchParams({api:'lookup',acct:$('a').value,p3:$('p').value})).then(r=>r.json()).then(d=>{if(d.error)throw new Error(d.error);
-  const live=d.orders.filter(o=>o.status!=='取消'),tot=live.filter(o=>!/候補/.test(o.status)).reduce((a,o)=>a+o.due,0);
+  const live=d.orders.filter(o=>o.status!=='取消'&&o.status!=='無效'),tot=live.filter(o=>!/候補/.test(o.status)).reduce((a,o)=>a+o.due,0);
   $('r').innerHTML=(live.length>1?`<div class="card"><div class="oh"><b>合計(不含候補)</b><span class="amt">$${n(tot)}</span></div></div>`:'')+d.orders.map(card).join('')})
  .catch(e=>{$('e').textContent=e.message||'查詢失敗,請稍後再試'}).finally(()=>{$('b').disabled=false;$('b').textContent='查詢'})};
+fetch(API+'?api=bigq').then(r=>r.json()).then(d=>{if(!d.list||!d.list.length)return;$('bq').innerHTML='<div class="card"><div class="oh"><b>🚢 第二批大單順序</b><span class="mute">依送出時間</span></div>'+d.list.map(x=>`<div class="row"><span>第 ${x.rank} 位 ${esc(x.name)}</span><span>${esc(x.ship)}×${x.n}</span></div>`).join('')+'</div>'}).catch(()=>{});
 const q=new URLSearchParams(location.search);if(q.get('a'))$('a').value=q.get('a');
 </script></body></html>
