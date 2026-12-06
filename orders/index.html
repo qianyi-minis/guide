@@ -105,7 +105,7 @@ function ckCard(id,el){const o=D.recent.find(x=>x.id===id);el.disabled=true;el.t
  doAct('','checkLinks',JSON.stringify({list:[{id,url:o.linkUrl}],save:false})).then(d=>{el.disabled=false;el.textContent='🔍 核對';const r=(d.checkRes||[])[0];if(r){let m=el.parentNode.querySelector('.ckr');if(!m){m=document.createElement('div');el.parentNode.appendChild(m)}m.className='ckr '+(r.ok?'ok':'err');m.style.flexBasis='100%';m.textContent=r.msg.join('；');toast(r.ok?'✅ 名稱、金額都對':'⚠ '+r.msg.join('；'))}}).catch(e=>{el.disabled=false;el.textContent='🔍 核對';toast('核對失敗')})}
 function copyLink(id){const o=D.recent.find(x=>x.id===id);copyText(linkMsg(o),'已複製賣場網址＋訊息，貼到 IG 傳給客人，傳完記得按「已私訊傳了」')}
 function setLink(id,el){const o=D.recent.find(x=>x.id===id),v=prompt('貼上 '+id+' 的賣貨便賣場網址（清空＝刪除）',ownLink(o));if(v===null)return;act(id,'setLink',v.trim(),el)}
-function copyMsg(id){const o=D.recent.find(x=>x.id===id),t=msg(o);
+function copyMsg(id){const o=D.recent.find(x=>x.id===id);if(!o.pickup&&o.items&&!/候補/.test(o.status)){if(ownLink(o)){copyLink(id);return}toast('這張還沒有賣場網址，先按「🔗 貼賣場網址」');return}const t=msg(o);
  const ok=()=>toast(o.pickup?'已複製，貼到 IG 傳給買家':'已複製，記得貼上賣貨便連結');
  const fb=()=>{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.focus();a.select();a.setSelectionRange(0,99999);let r=false;try{r=document.execCommand('copy')}catch(e){}a.remove();r?ok():prompt('複製下面文字',t)};
  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,fb);else fb()}
@@ -157,7 +157,7 @@ function openEdit(id){const o=id?D.recent.find(x=>x.id===id):{q:D.shipIds.map(()
 function openLink(id){const o=D.recent.find(x=>x.id===id);
  $('mbox').innerHTML=`<h2>📧 寄賣貨便連結・${esc(o.id)}</h2><div>${esc(o.name||'')}　${esc(o.acct)}<br>${esc(o.items)}</div>
  <div class="sum" style="margin:10px 0">客人該付 <b style="font-size:1.3em">$${n(o.due)}</b>　${o.freeShip?'<span class="tag ok">✅ 滿千免運</span>':'<span class="tag warn">運費買家付</span>'}<div class="mute">客人下單後,核對賣貨便訂單金額 = 這個數字再出貨</div></div>
- <div class="sum">要選的規格:<br>${(o.spec||[]).map(x=>esc(x)).join('<br>')}</div><label>賣場連結(預設共用賣場,特殊單可換)<input id="lk" type="url" value="${esc(D.shopUrl||'')}" style="width:100%"></label><label>出貨時間（會寫進信裡，可空白）<input id="lw" value="${esc(window._lw||'')}" placeholder="例 12/8(一) 寄出" style="width:100%"></label>
+ <div class="sum">要選的規格:<br>${(o.spec||[]).map(x=>esc(x)).join('<br>')}</div><label>賣場連結(預設共用賣場,特殊單可換)<input id="lk" type="url" value="${esc(ownLink(o))}" style="width:100%"></label><label>出貨時間（會寫進信裡，可空白）<input id="lw" value="${esc(window._lw||'')}" placeholder="例 12/8(一) 寄出" style="width:100%"></label>
  <div class="mute" style="margin:6px 0">送出後:寄到客人信箱(${o.hasEmail?'有 Email':'⚠ 沒有 Email,只會勾已傳連結'})、勾「已傳連結」、開始算 3 天;第 2 天自動寄提醒</div>
  <div class="of"><button class="btn on" onclick="const u=$('lk').value.trim();if(u.indexOf('https:')!==0){toast('連結要 https 開頭');return}window._lw=$('lw').value.trim();closeEdit();act('${esc(o.id)}','sendLink',JSON.stringify({url:u,when:window._lw}))">寄出</button> <button class="btn" onclick="closeEdit()">取消</button></div>`;
  $('modal').classList.add('on');setTimeout(()=>$('lk').focus(),50)}
